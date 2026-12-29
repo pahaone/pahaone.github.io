@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>pahaone — Software Developer (Go, Windows, Linux)</title>
   <meta name="description" content="Portfolio and open-source projects by pahaone: xrayGOUI and portable networking tools written in Go.">
-  <link rel="canonical" href="https://github.io">
+  <link rel="canonical" href="https://pahaone.github.io/">
   <style>
     :root {
       --bg: #0d1117;
@@ -57,8 +57,8 @@
       <h1>pahaone</h1>
       <p class="bio">Building portable utilities and networking tools in Go for Windows and Linux.</p>
       <div class="links">
-        <a href="https://github.com">GitHub Profile</a>
-        <a href="https://github.io">xrayGOUI</a>
+        <a href="https://github.com/pahaone">GitHub Profile</a>
+        <a href="https://pahaone.github.io/xrayGOUI/">xrayGOUI</a>
       </div>
     </header>
 
@@ -67,16 +67,16 @@
 
       <div class="project-card">
         <div class="project-title">
-          <a href="https://github.io">xrayGOUI</a>
+          <a href="https://github.com/pahaone/xrayGOUI">xrayGOUI</a>
           <span class="tag">Go • Web UI</span>
         </div>
         <p class="project-desc">
           Portable Windows GUI & web interface for Xray-core client (VLESS, REALITY, VMess, Trojan, Hysteria2, AmneziaWG) for Windows and Linux.
         </p>
         <div class="project-links">
-          <a href="https://github.io">Project Page </a>
-          <a href="https://github.com">Source Code </a>
-          <a href="https://github.com">Download Latest Release </a>
+          <a href="https://pahaone.github.io/xrayGOUI/">Project Page</a>
+          <a href="https://github.com/pahaone/xrayGOUI">Source Code</a>
+          <a href="https://github.com/pahaone/xrayGOUI/releases/latest">Download Latest Release</a>
         </div>
       </div>
 
@@ -85,7 +85,7 @@
   </div>
 
   <script>
-    fetch('https://github.com')
+    fetch('https://api.github.com/users/pahaone/repos?per_page=100&sort=updated')
       .then(r => r.json())
       .then(repos => {
         const container = document.getElementById('other-repos');
