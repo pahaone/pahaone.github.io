@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pahaone — Software Developer (Go, Windows, Linux)</title>
+  <meta name="description" content="Portfolio and open-source projects by pahaone: xrayGOUI and portable networking tools written in Go.">
+  <link rel="canonical" href="https://github.io">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .bio { color: var(--muted); font-size: 1.05rem; margin-bottom: 16px; }
+    .links a {
+      color: var(--accent); text-decoration: none; margin-right: 16px; font-weight: 500;
+    }
+    .links a:hover { text-decoration: underline; }
+    h2 { font-size: 1.25rem; margin-bottom: 16px; color: #fff; }
+    .project-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .project-card:hover { border-color: var(--accent); }
+    .project-title {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .project-title a { color: var(--accent); font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+    .tag {
+      font-size: 0.75rem; padding: 2px 8px; border-radius: 12px;
+      background: rgba(88, 166, 255, 0.15); color: var(--accent);
+    }
+    .project-desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 12px; }
+    .project-links a { font-size: 0.88rem; color: var(--text); margin-right: 14px; text-decoration: none; }
+    .project-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>pahaone</h1>
+      <p class="bio">Building portable utilities and networking tools in Go for Windows and Linux.</p>
+      <div class="links">
+        <a href="https://github.com">GitHub Profile</a>
+        <a href="https://github.io">xrayGOUI</a>
+      </div>
+    </header>
+
+    <main>
+      <h2>Featured Projects</h2>
+
+      <div class="project-card">
+        <div class="project-title">
+          <a href="https://github.io">xrayGOUI</a>
+          <span class="tag">Go • Web UI</span>
+        </div>
+        <p class="project-desc">
+          Portable Windows GUI & web interface for Xray-core client (VLESS, REALITY, VMess, Trojan, Hysteria2, AmneziaWG) for Windows and Linux.
+        </p>
+        <div class="project-links">
+          <a href="https://github.io">Project Page </a>
+          <a href="https://github.com">Source Code </a>
+          <a href="https://github.com">Download Latest Release </a>
+        </div>
+      </div>
+
+      <div id="other-repos"></div>
+    </main>
+  </div>
+
+  <script>
+    fetch('https://github.com')
+      .then(r => r.json())
+      .then(repos => {
+        const container = document.getElementById('other-repos');
+        repos
+          .filter(r => !r.fork && r.name !== 'xrayGOUI' && r.name !== 'pahaone.github.io')
+          .forEach(repo => {
+            const card = document.createElement('div');
+            card.className = 'project-card';
+            card.innerHTML = `
+              <div class="project-title">
+                <a href="${repo.html_url}">${repo.name}</a>
+                ${repo.language ? `<span class="tag">${repo.language}</span>` : ''}
+              </div>
+              <p class="project-desc">${repo.description || 'GitHub repository'}</p>
+            `;
+            container.appendChild(card);
+          });
+      }).catch(() => {});
+  </script>
+</body>
+</html>
