@@ -57,8 +57,8 @@
       <h1>pahaone</h1>
       <p class="bio">Building portable utilities and networking tools in Go for Windows and Linux.</p>
       <div class="links">
-        <a href="https://github.com/pahaone">GitHub Profile</a>
-        <a href="https://pahaone.github.io/xrayGOUI/">xrayGOUI</a>
+        <a href="https://github.com/pahaone" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
+        <a href="https://pahaone.github.io/xrayGOUI/" target="_blank" rel="noopener noreferrer">xrayGOUI</a>
       </div>
     </header>
 
@@ -67,16 +67,16 @@
 
       <div class="project-card">
         <div class="project-title">
-          <a href="https://github.com/pahaone/xrayGOUI">xrayGOUI</a>
+          <a href="https://github.com/pahaone/xrayGOUI" target="_blank" rel="noopener noreferrer">xrayGOUI</a>
           <span class="tag">Go • Web UI</span>
         </div>
         <p class="project-desc">
           Portable Windows GUI & web interface for Xray-core client (VLESS, REALITY, VMess, Trojan, Hysteria2, AmneziaWG) for Windows and Linux.
         </p>
         <div class="project-links">
-          <a href="https://pahaone.github.io/xrayGOUI/">Project Page</a>
-          <a href="https://github.com/pahaone/xrayGOUI">Source Code</a>
-          <a href="https://github.com/pahaone/xrayGOUI/releases/latest">Download Latest Release</a>
+          <a href="https://pahaone.github.io/xrayGOUI/" target="_blank" rel="noopener noreferrer">Project Page</a>
+          <a href="https://github.com/pahaone/xrayGOUI" target="_blank" rel="noopener noreferrer">Source Code</a>
+          <a href="https://github.com/pahaone/xrayGOUI/releases/latest" target="_blank" rel="noopener noreferrer">Download Latest Release</a>
         </div>
       </div>
 
@@ -85,25 +85,70 @@
   </div>
 
   <script>
-    fetch('https://api.github.com/users/pahaone/repos?per_page=100&sort=updated')
-      .then(r => r.json())
-      .then(repos => {
-        const container = document.getElementById('other-repos');
-        repos
-          .filter(r => !r.fork && r.name !== 'xrayGOUI' && r.name !== 'pahaone.github.io')
-          .forEach(repo => {
-            const card = document.createElement('div');
-            card.className = 'project-card';
-            card.innerHTML = `
-              <div class="project-title">
-                <a href="${repo.html_url}">${repo.name}</a>
-                ${repo.language ? `<span class="tag">${repo.language}</span>` : ''}
-              </div>
-              <p class="project-desc">${repo.description || 'GitHub repository'}</p>
-            `;
-            container.appendChild(card);
-          });
-      }).catch(() => {});
+    const GITHUB_USER = 'pahaone';
+    const HIDDEN_REPOS = ['xrayGOUI', 'pahaone.github.io'];
+    const CACHE_KEY = 'pahaone-io:repos';
+    const CACHE_TTL = 15 * 60 * 1000; // keeps page views inside GitHub's 60 req/hour unauthenticated limit
+    const LINK_ATTRS = 'target="_blank" rel="noopener noreferrer"';
+
+    const api = url => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
+
+    function cacheGet() {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+        return cached && Date.now() - cached.at < CACHE_TTL ? cached.repos : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function cacheSet(repos) {
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), repos }));
+      } catch (e) { /* private mode or quota exceeded — just skip caching */ }
+    }
+
+    async function loadRepos() {
+      const cached = cacheGet();
+      if (cached) return cached;
+
+      const list = await api(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`);
+      if (!list) return [];
+
+      const repos = await Promise.all(list.map(async repo => {
+        const release = await api(`https://api.github.com/repos/${repo.full_name}/releases/latest`);
+        return { ...repo, latestRelease: release && release.tag_name };
+      }));
+
+      cacheSet(repos);
+      return repos;
+    }
+
+    function renderRepos(repos) {
+      const container = document.getElementById('other-repos');
+      repos
+        .filter(r => !r.fork && !HIDDEN_REPOS.includes(r.name))
+        .forEach(repo => {
+          const links = [];
+          if (repo.homepage) links.push(`<a href="${repo.homepage}" ${LINK_ATTRS}>Project Page</a>`);
+          links.push(`<a href="${repo.html_url}" ${LINK_ATTRS}>Source Code</a>`);
+          if (repo.latestRelease) links.push(`<a href="${repo.html_url}/releases/latest" ${LINK_ATTRS}>Download Latest Release</a>`);
+
+          const card = document.createElement('div');
+          card.className = 'project-card';
+          card.innerHTML = `
+            <div class="project-title">
+              <a href="${repo.html_url}" ${LINK_ATTRS}>${repo.name}</a>
+              ${repo.language ? `<span class="tag">${repo.language}</span>` : ''}
+            </div>
+            <p class="project-desc">${repo.description || 'GitHub repository'}</p>
+            <div class="project-links">${links.join('')}</div>
+          `;
+          container.appendChild(card);
+        });
+    }
+
+    loadRepos().then(renderRepos);
   </script>
 </body>
 </html>
